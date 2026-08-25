@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairos Proposal | 既存ロジックを、動くAPIとアプリへ。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0B1622;
+    --navy:#122236;
+    --blue-mid:#1F4E79;
+    --cyan:#4ECDC4;
+    --gold:#E8B94D;
+    --paper:#F4F1EA;
+    --gray-line:rgba(244,241,234,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--navy-deep);
+    color:var(--paper);
+    font-family:'Noto Sans JP', sans-serif;
+    line-height:1.8;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.mono{
+    font-family:'JetBrains Mono','Noto Sans JP', monospace;
+  }
+  a{color:inherit;}
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    padding:120px 0 80px;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(78,205,196,0.10), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(232,185,77,0.08), transparent 50%),
+      linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 100%);
+    border-bottom:1px solid var(--gray-line);
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      linear-gradient(var(--gray-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--gray-line) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.4;
+    pointer-events:none;
+  }
+  .hero-grid{
+    position:relative;
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    gap:48px;
+    align-items:center;
+    z-index:1;
+  }
+  .tag-row{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-bottom:28px;
+    flex-wrap:wrap;
+  }
+  .tag{
+    font-size:12px;
+    letter-spacing:0.08em;
+    padding:6px 14px;
+    border:1px solid var(--cyan);
+    color:var(--cyan);
+    border-radius:100px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .from-kairos{
+    font-size:13px;
+    color:var(--gold);
+    letter-spacing:0.15em;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .hero h1{
+    font-size:clamp(30px, 4.4vw, 52px);
+    font-weight:700;
+    line-height:1.4;
+    color:var(--paper);
+    margin:18px 0 22px;
+  }
+  .hero h1 span{
+    color:var(--cyan);
+  }
+  .hero p.lead{
+    font-size:16px;
+    color:rgba(244,241,234,0.75);
+    max-width:520px;
+    margin-bottom:32px;
+  }
+  .cta-btn{
+    display:inline-block;
+    padding:16px 34px;
+    background:linear-gradient(120deg, var(--cyan), var(--blue-mid));
+    color:#08131F;
+    font-weight:700;
+    border-radius:6px;
+    text-decoration:none;
+    font-size:15px;
+    letter-spacing:0.02em;
+    box-shadow:0 10px 30px -8px rgba(78,205,196,0.5);
+  }
+  /* terminal mock */
+  .terminal{
+    background:#0A121C;
+    border:1px solid var(--gray-line);
+    border-radius:10px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);
+    overflow:hidden;
+  }
+  .terminal-head{
+    display:flex;
+    gap:8px;
+    padding:12px 16px;
+    background:#0F1B2A;
+    border-bottom:1px solid var(--gray-line);
+  }
+  .dot{width:10px;height:10px;border-radius:50%;}
+  .dot.r{background:#E8746A;}
+  .dot.y{background:var(--gold);}
+  .dot.g{background:var(--cyan);}
+  .terminal-body{
+    padding:22px 20px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    color:#B7E4DF;
+  }
+  .terminal-body .line{margin-bottom:10px;}
+  .terminal-body .c1{color:var(--gold);}
+  .terminal-body .c2{color:var(--cyan);}
+  .terminal-body .dim{color:rgba(183,228,223,0.4);}
+  .cursor{
+    display:inline-block;
+    width:7px;height:14px;
+    background:var(--cyan);
+    animation:blink 1s step-end infinite;
+    vertical-align:middle;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  /* ---------- SECTION COMMON ---------- */
+  section{
+    padding:100px 0;
+    position:relative;
+  }
+  .sec-label{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--cyan);
+    font-size:13px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .sec-title{
+    font-size:clamp(24px,3.2vw,36px);
+    font-weight:700;
+    color:var(--paper);
+    margin-bottom:20px;
+  }
+  .sec-title .accent{color:var(--gold);}
+
+  /* ---------- UNDERSTANDING ---------- */
+  .understand{
+    background:var(--navy);
+    border-top:1px solid var(--gray-line);
+    border-bottom:1px solid var(--gray-line);
+  }
+  .understand-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:56px;
+    align-items:start;
+  }
+  .understand p{
+    color:rgba(244,241,234,0.8);
+    font-size:15.5px;
+    margin-bottom:18px;
+  }
+  .code-card{
+    background:#0A121C;
+    border:1px solid var(--gray-line);
+    border-radius:10px;
+    padding:26px 24px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    color:#9FD8D2;
+    line-height:2;
+  }
+  .code-card .k{color:var(--gold);}
+  .code-card .s{color:var(--cyan);}
+  .code-card .cmt{color:rgba(159,216,210,0.4);}
+
+  /* ---------- VALUE CARDS ---------- */
+  .value-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px,1fr));
+    gap:24px;
+    margin-top:40px;
+  }
+  .vcard{
+    background:linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+    border:1px solid var(--gray-line);
+    border-radius:12px;
+    padding:30px 26px;
+    position:relative;
+    overflow:hidden;
+    transition:transform .25s ease, border-color .25s ease;
+  }
+  .vcard:hover{
+    transform:translateY(-6px);
+    border-color:var(--cyan);
+  }
+  .vcard .num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--gold);
+    letter-spacing:0.1em;
+    margin-bottom:16px;
+    display:block;
+  }
+  .vcard h3{
+    font-size:18px;
+    color:var(--paper);
+    margin-bottom:12px;
+    font-weight:700;
+  }
+  .vcard p{
+    font-size:13.5px;
+    color:rgba(244,241,234,0.65);
+  }
+  .vcard::after{
+    content:"";
+    position:absolute;
+    right:-30px;bottom:-30px;
+    width:100px;height:100px;
+    background:radial-gradient(circle, rgba(78,205,196,0.15), transparent 70%);
+  }
+
+  /* ---------- FLOW / SCHEDULE ---------- */
+  .flow{
+    background:var(--navy);
+    border-top:1px solid var(--gray-line);
+    border-bottom:1px solid var(--gray-line);
+  }
+  .timeline{
+    margin-top:50px;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:0;
+    position:relative;
+  }
+  .timeline::before{
+    content:"";
+    position:absolute;
+    top:22px;left:0;right:0;
+    height:2px;
+    background:linear-gradient(90deg, var(--cyan), var(--gold));
+    z-index:0;
+  }
+  .tstep{
+    position:relative;
+    z-index:1;
+    padding-right:14px;
+  }
+  .tstep .dotnum{
+    width:44px;height:44px;
+    border-radius:50%;
+    background:var(--navy-deep);
+    border:2px solid var(--cyan);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+    color:var(--cyan);
+    font-weight:700;
+    margin-bottom:18px;
+  }
+  .tstep h4{
+    font-size:15px;
+    color:var(--paper);
+    margin-bottom:8px;
+  }
+  .tstep p{
+    font-size:12.5px;
+    color:rgba(244,241,234,0.6);
+  }
+  @media(max-width:860px){
+    .timeline{grid-template-columns:1fr;gap:36px;}
+    .timeline::before{display:none;}
+  }
+
+  /* ---------- CLOSING ---------- */
+  .closing{
+    text-align:center;
+    padding:120px 0;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(78,205,196,0.12), transparent 55%),
+      var(--navy-deep);
+  }
+  .closing h2{
+    font-size:clamp(24px,3.6vw,40px);
+    color:var(--paper);
+    margin-bottom:20px;
+    font-weight:700;
+  }
+  .closing p{
+    color:rgba(244,241,234,0.7);
+    max-width:520px;
+    margin:0 auto 36px;
+    font-size:15px;
+  }
+  .close-box{
+    display:inline-flex;
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .ghost-btn{
+    padding:16px 30px;
+    border:1px solid var(--gray-line);
+    border-radius:6px;
+    color:var(--paper);
+    text-decoration:none;
+    font-size:14px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  footer{
+    text-align:center;
+    padding:30px 0;
+    font-size:12px;
+    color:rgba(244,241,234,0.35);
+    border-top:1px solid var(--gray-line);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;}
+    .understand-grid{grid-template-columns:1fr;}
+    .value-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:560px){
+    .value-grid{grid-template-columns:1fr;}
+    section{padding:70px 0;}
+    .hero{padding:100px 0 60px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="tag-row">
+        <span class="from-kairos">PROPOSAL FROM KAIROS</span>
+      </div>
+      <div class="tag-row">
+        <span class="tag">Python → API</span>
+        <span class="tag">API → App</span>
+        <span class="tag">FastAPI / Flutter</span>
+      </div>
+      <h1>すでに動いているロジックを、<br><span>捨てずに、育てる。</span></h1>
+      <p class="lead">
+        デスクトップで完成しているPythonロジックを、書き直すのではなく“橋渡し”する。
+        Web APIとスマホアプリという新しい入口を、既存資産の上に丁寧に組み上げるご提案です。
+      </p>
+      <a href="#contact" class="cta-btn">提案内容を見る ↓</a>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-head">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      </div>
+      <div class="terminal-body">
+        <div class="line dim"># existing_logic.py（著作権譲渡済み）</div>
+        <div class="line"><span class="c1">def</span> <span class="c2">evaluate</span>(input_data):</div>
+        <div class="line">&nbsp;&nbsp;score = legacy_core(input_data)</div>
+        <div class="line">&nbsp;&nbsp;<span class="dim"># + 新しい評価基準を追加</span></div>
+        <div class="line">&nbsp;&nbsp;score += new_criteria(input_data)</div>
+        <div class="line">&nbsp;&nbsp;<span class="c1">return</span> score</div>
+        <div class="line" style="margin-top:16px;">$ uvicorn api.main:app <span class="c2">--reload</span></div>
+        <div class="line dim">→ FastAPI serving on :8000</div>
+        <div class="line">$ flutter run <span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== UNDERSTANDING ===== -->
+<section class="understand">
+  <div class="wrap understand-grid">
+    <div>
+      <div class="sec-label">// UNDERSTANDING</div>
+      <h2 class="sec-title">これは「作り直し」の<br>案件ではないと理解しています。</h2>
+      <p>
+        すでにGUI版として動作しているPythonロジックがある。そこには時間をかけて磨いた評価基準と、
+        外部APIとの連携という繊細な設計が詰まっています。今回必要なのは、それをゼロから再構築することではなく、
+        <strong style="color:var(--paper)">正しく理解し、壊さずに、新しい形に接続する</strong>ことだと受け止めています。
+      </p>
+      <p>
+        新しい評価ロジックの追加、Web API化、そしてスマホアプリ化。
+        3つの工程は独立しているようで、実際には「既存ロジックへの理解の深さ」がすべての品質を左右します。
+        だからこそ私たちは、実装より先に<strong style="color:var(--cyan)">読解と設計</strong>から着手します。
+      </p>
+      <p>
+        NDA対応、個人開発の柔らかさ、そして丁寧なコミュニケーション。
+        金額に対して過不足のない、身の丈に合った実装スコープをご提案します。
+      </p>
+    </div>
+    <div class="code-card">
+      <div><span class="cmt"># client requirements</span></div>
+      <div><span class="k">existing</span>: <span class="s">"Python GUI (Desktop)"</span></div>
+      <div><span class="k">add</span>: <span class="s">"new evaluation logic"</span></div>
+      <div><span class="k">expose</span>: <span class="s">"FastAPI / Flask"</span></div>
+      <div><span class="k">client</span>: <span class="s">"Flutter or React Native"</span></div>
+      <div><span class="k">map</span>: <span class="s">"Google Maps"</span></div>
+      <div><span class="k">cost_control</span>: <span class="s">"cache + rate limit"</span></div>
+      <div><span class="k">nda</span>: <span class="s">true</span></div>
+      <div style="margin-top:14px;"><span class="cmt"># budget</span></div>
+      <div><span class="k">range</span>: <span class="s">"¥250,000 〜 ¥300,000"</span></div>
+      <div><span class="k">priority</span>: <span class="s">"quality &amp; maintainability"</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== VALUE ===== -->
+<section class="value">
+  <div class="wrap">
+    <div class="sec-label">// WHAT KAIROS BRINGS</div>
+    <h2 class="sec-title">Kairosが提供する<span class="accent">、5つの実装力。</span></h2>
+    <div class="value-grid">
+      <div class="vcard">
+        <span class="num">01</span>
+        <h3>既存ロジックの読解</h3>
+        <p>既存Pythonコードと外部API連携部分を丁寧にトレースし、新しい評価基準を安全に追加できる設計に落とし込みます。</p>
+      </div>
+      <div class="vcard">
+        <span class="num">02</span>
+        <h3>FastAPI/Flaskによる API化</h3>
+        <p>キャッシュ・呼び出し上限設定など、運用コストと負荷を見据えたAPI設計。個人開発でも耐えられる構成にします。</p>
+      </div>
+      <div class="vcard">
+        <span class="num">03</span>
+        <h3>Flutter / RN アプリ実装</h3>
+        <p>入力・結果表示・Google Maps連携・API通信までを一貫して実装。1コードベースで両OS対応を目指します。</p>
+      </div>
+      <div class="vcard">
+        <span class="num">04</span>
+        <h3>ストア公開サポート</h3>
+        <p>Google Play / App Storeへの申請・審査対応もサポート。公開までを見届けます（任意オプション）。</p>
+      </div>
+      <div class="vcard">
+        <span class="num">05</span>
+        <h3>丁寧な報連相とNDA対応</h3>
+        <p>詳細ロジックは契約後共有の前提を尊重し、NDA締結・定期的な進捗共有で不安のない進行を約束します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FLOW ===== -->
+<section class="flow">
+  <div class="wrap">
+    <div class="sec-label">// PROCESS</div>
+    <h2 class="sec-title">進め方の<span class="accent">イメージ</span></h2>
+    <div class="timeline">
+      <div class="tstep">
+        <div class="dotnum">1</div>
+        <h4>NDA・要件共有</h4>
+        <p>契約後、既存ロジックと外部API仕様を共有いただきます。</p>
+      </div>
+      <div class="tstep">
+        <div class="dotnum">2</div>
+        <h4>設計・見積確定</h4>
+        <p>ロジック改修範囲とAPI/アプリの機能スコープを確定します。</p>
+      </div>
+      <div class="tstep">
+        <div class="dotnum">3</div>
+        <h4>API開発</h4>
+        <p>評価ロジック追加＋FastAPI化。キャッシュ・上限設計も実装。</p>
+      </div>
+      <div class="tstep">
+        <div class="dotnum">4</div>
+        <h4>アプリ開発</h4>
+        <p>入力〜結果〜地図表示までを実装し、APIと接続します。</p>
+      </div>
+      <div class="tstep">
+        <div class="dotnum">5</div>
+        <h4>検証・公開</h4>
+        <p>動作確認後、必要に応じてストア公開をサポートします。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CLOSING ===== -->
+<section class="closing" id="contact">
+  <div class="wrap">
+    <div class="sec-label" style="justify-content:center;display:flex;">// NEXT STEP</div>
+    <h2>まずは、既存ロジックの<br>構造を聞かせてください。</h2>
+    <p>
+      詳細な処理内容は契約後の共有で構いません。まずは全体像・想定スコープ・気になる点について、
+      気軽にお話しできればと思います。個人開発の柔軟さと、実装品質の両立を約束します。
+    </p>
+    <div class="close-box">
+      <a href="#" class="cta-btn">Kairosに相談する</a>
+      <a href="#" class="ghost-btn">ポートフォリオを見る</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  KAIROS — Web制作・システム開発チーム / Proposal for yshd.o
+</footer>
+
+</body>
+</html>
